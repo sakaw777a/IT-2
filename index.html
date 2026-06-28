@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakaw IT Portal</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Lexend:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          cairo: ['Cairo', 'sans-serif'],
+          display: ['Lexend', 'Cairo', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          ink: {
+            950: '#0A0A18',
+            900: '#11102A',
+            800: '#1A1838',
+            700: '#272350',
+          },
+          brand: {
+            300: '#C4B5FD',
+            400: '#A78BFA',
+            500: '#8B5CF6',
+            600: '#7C3AED',
+            700: '#6D28D9',
+          },
+          aqua: {
+            400: '#22D3EE',
+            500: '#06B6D4',
+          },
+        },
+        boxShadow: {
+          glow: '0 0 0 1px rgba(139,92,246,0.18), 0 16px 36px -10px rgba(139,92,246,0.45)',
+          aqua: '0 0 0 1px rgba(6,182,212,0.18), 0 16px 36px -10px rgba(6,182,212,0.4)',
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root{ color-scheme: light dark; }
+  * { font-family: 'Cairo', sans-serif; }
+  .font-code { font-family: 'JetBrains Mono', monospace; }
+  .font-display { font-family: 'Lexend', 'Cairo', sans-serif; }
+
+  body {
+    background-color: #F6F4FC;
+    transition: background-color .3s ease, color .3s ease;
+    position: relative;
+  }
+  html.dark body { background-color: #0A0A18; }
+
+  /* ambient mesh background, fixed behind everything */
+  .mesh-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 32% at 14% 8%, rgba(139,92,246,0.16), transparent 70%),
+      radial-gradient(32% 28% at 88% 6%, rgba(6,182,212,0.13), transparent 70%),
+      radial-gradient(40% 36% at 92% 78%, rgba(244,114,182,0.10), transparent 70%),
+      radial-gradient(36% 30% at 6% 86%, rgba(34,211,238,0.10), transparent 70%);
+  }
+  html.dark .mesh-bg {
+    background:
+      radial-gradient(38% 32% at 14% 8%, rgba(139,92,246,0.28), transparent 70%),
+      radial-gradient(32% 28% at 88% 6%, rgba(6,182,212,0.20), transparent 70%),
+      radial-gradient(40% 36% at 92% 78%, rgba(244,114,182,0.14), transparent 70%),
+      radial-gradient(36% 30% at 6% 86%, rgba(34,211,238,0.16), transparent 70%);
+  }
+
+  /* subtle grid texture behind hero */
+  .grid-texture {
+    background-image:
+      linear-gradient(rgba(139,92,246,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,92,246,0.07) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 30%, black 40%, transparent 90%);
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 30%, black 40%, transparent 90%);
+  }
+  html.dark .grid-texture {
+    background-image:
+      linear-gradient(rgba(196,181,253,0.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(196,181,253,0.10) 1px, transparent 1px);
+  }
+
+  /* glass card surface */
+  .glass {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+  html.dark .glass {
+    background: rgba(26,24,56,0.55);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,0.6); }
+
+  /* View transition fade/slide */
+  .view-enter {
+    animation: viewIn .42s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-enter { animation: cardIn .45s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .blink-cursor::after {
+    content: '|';
+    animation: blink 1.1s step-end infinite;
+    color: #C4B5FD;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .not-available {
+    cursor: not-allowed;
+  }
+
+  /* disabled badge hover icon */
+  .lock-hint { transition: opacity .2s ease, transform .2s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .view-enter, .card-enter, .blink-cursor::after { animation: none !important; }
+  }
+
+  /* Year card number watermark */
+  .year-num {
+    font-family: 'Lexend', sans-serif;
+    -webkit-text-stroke: 1.5px rgba(139,92,246,0.4);
+    color: transparent;
+  }
+  html.dark .year-num {
+    -webkit-text-stroke: 1.5px rgba(196,181,253,0.45);
+  }
+
+  /* gradient text utility */
+  .text-gradient {
+    background-image: linear-gradient(90deg, #8B5CF6, #06B6D4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* animated gradient ring on hover for year cards */
+  .ring-sheen {
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--ring-a, #8B5CF6), var(--ring-b, #06B6D4));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .group:hover .ring-sheen { opacity: 1; }
+</style>
+</head>
+
+<body class="font-cairo text-ink-900 dark:text-slate-100 min-h-screen antialiased">
+<div class="mesh-bg"></div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="sticky top-0 z-50 glass border-b border-violet-200/40 dark:border-white/5">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <button onclick="goHome()" class="flex items-center gap-2.5 group" aria-label="الصفحة الرئيسية">
+      <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-aqua-500 flex items-center justify-center shadow-glow">
+        <i class="fa-solid fa-terminal text-white text-sm"></i>
+      </span>
+      <span class="font-display font-bold text-lg tracking-tight text-ink-900 dark:text-white">Sakaw<span class="text-gradient">.</span>IT</span>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <button id="themeToggle" onclick="toggleTheme()"
+        class="w-10 h-10 rounded-lg flex items-center justify-center bg-violet-100/70 dark:bg-ink-800 hover:bg-violet-200/70 dark:hover:bg-ink-700 transition-colors text-violet-600 dark:text-slate-300"
+        aria-label="تبديل الوضع الليلي">
+        <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ BREADCRUMB ============ -->
+<nav id="breadcrumb" class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 hidden">
+  <div class="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 flex-wrap font-code glass inline-flex rounded-full px-4 py-2 border border-violet-200/40 dark:border-white/5">
+    <button onclick="goHome()" class="hover:text-brand-600 dark:hover:text-brand-300 transition-colors flex items-center gap-1.5">
+      <i class="fa-solid fa-house text-xs"></i><span>الرئيسية</span>
+    </button>
+    <span id="crumbYearWrap" class="hidden items-center gap-2 flex">
+      <i class="fa-solid fa-chevron-left text-[10px] opacity-50"></i>
+      <button id="crumbYear" onclick="backToSemesters()" class="hover:text-brand-600 dark:hover:text-brand-300 transition-colors"></button>
+    </span>
+    <span id="crumbSemWrap" class="hidden items-center gap-2 flex">
+      <i class="fa-solid fa-chevron-left text-[10px] opacity-50"></i>
+      <span id="crumbSem" class="text-ink-900 dark:text-white"></span>
+    </span>
+  </div>
+</nav>
+
+<!-- ============ MAIN ============ -->
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+
+  <!-- ---------- HOME VIEW ---------- -->
+  <section id="homeView" class="view-enter">
+    <!-- HERO -->
+    <div class="relative overflow-hidden rounded-3xl mt-6 mb-14 grid-texture border border-violet-200/50 dark:border-white/5 glass shadow-glow">
+      <div class="absolute -top-24 -left-24 w-80 h-80 bg-brand-500/25 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-10 w-80 h-80 bg-aqua-400/20 rounded-full blur-3xl"></div>
+      <div class="absolute top-1/3 right-1/4 w-40 h-40 bg-pink-400/15 rounded-full blur-3xl"></div>
+
+      <div class="relative px-6 sm:px-12 py-14 sm:py-20 flex flex-col items-center text-center">
+        <div class="font-code text-xs sm:text-sm text-brand-600 dark:text-brand-300 bg-brand-500/10 border border-brand-500/25 rounded-full px-4 py-1.5 mb-6 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>منصة طلاب تكنولوجيا المعلومات</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-ink-900 dark:text-white mb-4">
+          مرحباً بك في <span class="text-gradient">Sakaw IT </span>
+        </h1>
+        <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg max-w-xl mb-10 leading-relaxed">
+         ( كل محاضراتك ومذكراتك الدراسية في مكان واحد — اختر فرقتك الدراسية (وفرت وقتك يا معلم
+        </p>
+
+        <div class="font-code text-sm bg-ink-950/90 text-emerald-400 rounded-xl px-5 py-3 border border-white/10 shadow-xl">
+          <span class="text-slate-500">$</span> select_year <span class="blink-cursor"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- YEAR CARDS -->
+    <div class="mb-6 flex items-center gap-3">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-ink-900 dark:text-white">اختر الفرقة الدراسية</h2>
+      <div class="flex-1 h-px bg-gradient-to-l from-violet-300/60 dark:from-violet-500/30 to-transparent"></div>
+    </div>
+
+    <div id="yearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </section>
+
+  <!-- ---------- SEMESTERS VIEW ---------- -->
+  <section id="semestersView" class="hidden">
+    <div class="mt-8 mb-10">
+      <h2 id="semYearTitle" class="font-display text-3xl font-bold text-ink-900 dark:text-white mb-2"></h2>
+      <p class="text-slate-500 dark:text-slate-400">اختر الفصل الدراسي لعرض المواد المتاحة</p>
+    </div>
+
+    <div id="semesterGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl"></div>
+  </section>
+
+  <!-- ---------- SUBJECTS VIEW ---------- -->
+  <section id="subjectsView" class="hidden">
+    <div class="mt-8 mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <h2 id="subjYearSemTitle" class="font-display text-3xl font-bold text-ink-900 dark:text-white mb-2"></h2>
+        <p class="text-slate-500 dark:text-slate-400">قائمة المواد الدراسية لهذا الفصل</p>
+      </div>
+      <div id="availabilityStat" class="font-code text-xs sm:text-sm glass border border-violet-200/40 dark:border-white/10 rounded-xl px-4 py-2.5 flex items-center gap-3 shrink-0"></div>
+    </div>
+
+    <div id="subjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-violet-200/50 dark:border-white/5 mt-10">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-500">
+    <p class="font-code">Sakaw IT Portal — built for IT students</p>
+    <p class="flex items-center gap-2">
+      <i class="fa-solid fa-code-branch text-xs"></i>
+      <span>ساكاو بيحبك </span>
+    </p>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   DATA — single source of truth for the whole app
+========================================================= */
+const curriculum = [
+  // ---------------- YEAR 1 / SEMESTER 1 ----------------
+  { year: 1, semester: 1, code: "CS 101",    name: "Intro to Computer Science",        nameAr: "مقدمة في علوم الحاسب",        available: true,  downloadLink: "#" },
+  { year: 1, semester: 1, code: "CS 102",    name: "Intro to Computer Programming",    nameAr: "مقدمة في برمجة الحاسب",       available: false, downloadLink: "" },
+  { year: 1, semester: 1, code: "MATH 101",  name: "Calculus I",                       nameAr: "تفاضل وتكامل (1)",            available: true,  downloadLink: "#" },
+  { year: 1, semester: 1, code: "PHY 101",   name: "Physics I",                        nameAr: "فيزياء (1)",                  available: false, downloadLink: "" },
+  { year: 1, semester: 1, code: "UCOMP 101", name: "Computer Skills",                  nameAr: "مهارات الحاسب",               available: false, downloadLink: "" },
+  { year: 1, semester: 1, code: "UENGL 101", name: "English Language Skills",          nameAr: "مهارات اللغة الإنجليزية",     available: false, downloadLink: "" },
+  { year: 1, semester: 1, code: "UARAB 101", name: "Arabic Language",                  nameAr: "اللغة العربية",               available: false, downloadLink: "" },
+
+  // ---------------- YEAR 1 / SEMESTER 2 ----------------
+  { year: 1, semester: 2, code: "IS 101",  name: "Intro to Information Systems",  nameAr: "مقدمة في نظم المعلومات",       available: false, downloadLink: "" },
+  { year: 1, semester: 2, code: "CS 103",  name: "Object-Oriented Programming",   nameAr: "البرمجة الكائنية",              available: true,  downloadLink: "#" },
+  { year: 1, semester: 2, code: "MATH 102",name: "Calculus II",                   nameAr: "تفاضل وتكامل (2)",             available: false, downloadLink: "" },
+  { year: 1, semester: 2, code: "PHY 102", name: "Physics II",                    nameAr: "فيزياء (2)",                   available: false, downloadLink: "" },
+  { year: 1, semester: 2, code: "UE",      name: "University Electives",          nameAr: "مقررات اختيارية جامعية",       available: false, downloadLink: "" },
+
+  // ---------------- YEAR 2 / SEMESTER 1 (Sem 3) ----------------
+  { year: 2, semester: 1, code: "ECE 202", name: "Logic Design",                          nameAr: "تصميم منطقي",                 available: false, downloadLink: "" },
+  { year: 2, semester: 1, code: "CS 211",  name: "Concepts of Programming Languages",     nameAr: "مفاهيم لغات البرمجة",          available: true,  downloadLink: "#" },
+  { year: 2, semester: 1, code: "CS 212",  name: "Data Structures",                       nameAr: "هياكل البيانات",               available: false, downloadLink: "" },
+  { year: 2, semester: 1, code: "MATH 251",name: "Discrete Mathematics",                  nameAr: "رياضيات متقطعة",               available: false, downloadLink: "" },
+  { year: 2, semester: 1, code: "OC",      name: "Optional Courses",                      nameAr: "مقررات اختيارية",              available: false, downloadLink: "" },
+
+  // ---------------- YEAR 2 / SEMESTER 2 (Sem 4) ----------------
+  { year: 2, semester: 2, code: "AI 201", name: "Intro to AI",                           nameAr: "مقدمة في الذكاء الاصطناعي",       available: false, downloadLink: "" },
+  { year: 2, semester: 2, code: "IS 220", name: "Database Management Systems",           nameAr: "نظم قواعد البيانات",              available: true,  downloadLink: "#" },
+  { year: 2, semester: 2, code: "AI 230", name: "Embedded Systems",                      nameAr: "النظم المدمجة",                  available: false, downloadLink: "" },
+  { year: 2, semester: 2, code: "CS 221", name: "Analysis and Design of Algorithms",      nameAr: "تحليل وتصميم الخوارزميات",        available: false, downloadLink: "" },
+  { year: 2, semester: 2, code: "MATH 241",name: "Linear Algebra",                        nameAr: "جبر خطي",                        available: false, downloadLink: "" },
+  { year: 2, semester: 2, code: "CS 251", name: "Computer Architecture & Organization",   nameAr: "تنظيم وتصميم الحاسبات",           available: false, downloadLink: "" },
+
+  // ---------------- YEAR 3 / SEMESTER 1 (Sem 5) ----------------
+  { year: 3, semester: 1, code: "CS 302", name: "Operating Systems",            nameAr: "نظم التشغيل",              available: true,  downloadLink: "#" },
+  { year: 3, semester: 1, code: "IS 311", name: "Systems Analysis and Design",  nameAr: "تحليل وتصميم النظم",        available: false, downloadLink: "" },
+  { year: 3, semester: 1, code: "CS 321", name: "Web Engineering",              nameAr: "هندسة الويب",              available: false, downloadLink: "" },
+  { year: 3, semester: 1, code: "CS 351", name: "Computer Networks",            nameAr: "شبكات الحاسب",             available: false, downloadLink: "" },
+
+  // ---------------- YEAR 3 / SEMESTER 2 (Sem 6) ----------------
+  { year: 3, semester: 2, code: "MATH 301", name: "Probability and Statistics",   nameAr: "احتمالات وإحصاء",          available: false, downloadLink: "" },
+  { year: 3, semester: 2, code: "AI 343",   name: "Machine Learning",             nameAr: "تعلم الآلة",               available: true,  downloadLink: "#" },
+  { year: 3, semester: 2, code: "CS 383",   name: "Software Engineering",         nameAr: "هندسة البرمجيات",          available: false, downloadLink: "" },
+  { year: 3, semester: 2, code: "CS 341",   name: "Compiler Theory",              nameAr: "نظرية المترجمات",          available: false, downloadLink: "" },
+  { year: 3, semester: 2, code: "IS 341",   name: "Data Mining",                  nameAr: "تنقيب البيانات",           available: false, downloadLink: "" },
+  { year: 3, semester: 2, code: "CS 381",   name: "Human-Computer Interaction",   nameAr: "تفاعل الإنسان والحاسب",    available: false, downloadLink: "" },
+
+  // ---------------- YEAR 4 / SEMESTER 1 (Sem 7) ----------------
+  { year: 4, semester: 1, code: "CS 498", name: "Graduation Project I",                  nameAr: "مشروع التخرج (1)",                available: false, downloadLink: "" },
+  { year: 4, semester: 1, code: "AI 414", name: "Advanced AI / Computer Vision",         nameAr: "ذكاء اصطناعي متقدم / رؤية حاسوبية", available: true,  downloadLink: "#" },
+  { year: 4, semester: 1, code: "CS 401", name: "Distributed Systems",                   nameAr: "النظم الموزعة",                   available: false, downloadLink: "" },
+  { year: 4, semester: 1, code: "CS 411", name: "Cloud Computing",                       nameAr: "الحوسبة السحابية",                available: false, downloadLink: "" },
+  { year: 4, semester: 1, code: "CS 482", name: "Agile Software Development",            nameAr: "تطوير البرمجيات المرن",           available: false, downloadLink: "" },
+
+  // ---------------- YEAR 4 / SEMESTER 2 (Sem 8) ----------------
+  { year: 4, semester: 2, code: "CS 499", name: "Graduation Project II",        nameAr: "مشروع التخرج (2)",       available: false, downloadLink: "" },
+  { year: 4, semester: 2, code: "CS 481", name: "Software Quality Assurance",   nameAr: "ضمان جودة البرمجيات",    available: false, downloadLink: "" },
+  { year: 4, semester: 2, code: "CS 452", name: "Network Security",            nameAr: "أمن الشبكات",            available: true,  downloadLink: "#" },
+  { year: 4, semester: 2, code: "CS 484", name: "Project Management",          nameAr: "إدارة المشاريع",         available: false, downloadLink: "" },
+];
+
+const yearMeta = [
+  { year: 1, labelAr: "الفرقة الأولى", icon: "fa-seedling",       blurb: "أساسيات البرمجة والعلوم",     from: "#8B5CF6", to: "#A78BFA", soft: "rgba(139,92,246,0.12)" },
+  { year: 2, labelAr: "الفرقة الثانية", icon: "fa-diagram-project", blurb: "هياكل البيانات والنظم",        from: "#06B6D4", to: "#22D3EE", soft: "rgba(6,182,212,0.12)" },
+  { year: 3, labelAr: "الفرقة الثالثة", icon: "fa-network-wired",  blurb: "الشبكات والذكاء الاصطناعي",    from: "#F472B6", to: "#FB923C", soft: "rgba(244,114,182,0.12)" },
+  { year: 4, labelAr: "الفرقة الرابعة", icon: "fa-graduation-cap", blurb: "مشروع التخرج والتخصص",        from: "#10B981", to: "#34D399", soft: "rgba(16,185,129,0.12)" },
+];
+
+/* =========================================================
+   STATE
+========================================================= */
+let state = { view: "home", year: null, semester: null };
+
+/* =========================================================
+   THEME
+========================================================= */
+function applyTheme(isDark) {
+  document.documentElement.classList.toggle("dark", isDark);
+  document.getElementById("themeIcon").className = isDark ? "fa-solid fa-sun text-sm" : "fa-solid fa-moon text-sm";
+}
+function toggleTheme() {
+  const isDark = !document.documentElement.classList.contains("dark");
+  applyTheme(isDark);
+  try { localStorage.setItem("sakaw-theme", isDark ? "dark" : "light"); } catch(e) {}
+}
+(function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem("sakaw-theme"); } catch(e) {}
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved ? saved === "dark" : prefersDark);
+})();
+
+/* =========================================================
+   RENDER: YEAR CARDS (HOME)
+========================================================= */
+function renderYearCards() {
+  const grid = document.getElementById("yearGrid");
+  grid.innerHTML = yearMeta.map((y, i) => `
+    <button onclick="openYear(${y.year})"
+      class="card-enter group relative overflow-hidden text-right glass border border-violet-200/40 dark:border-white/5 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-glow"
+      style="animation-delay:${i * 60}ms; --ring-a:${y.from}; --ring-b:${y.to};">
+      <span class="ring-sheen"></span>
+      <span class="year-num absolute -bottom-3 -left-2 text-7xl font-extrabold select-none pointer-events-none font-display">0${y.year}</span>
+      <div class="relative z-10">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5 text-white shadow-md transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg, ${y.from}, ${y.to});">
+          <i class="fa-solid ${y.icon}"></i>
+        </div>
+        <h3 class="font-display text-lg font-bold text-ink-900 dark:text-white mb-1">${y.labelAr}</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">${y.blurb}</p>
+        <span class="font-code text-xs flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity" style="color:${y.from}">
+          عرض الفصول <i class="fa-solid fa-arrow-left text-[10px] group-hover:-translate-x-1 transition-transform"></i>
+        </span>
+      </div>
+    </button>
+  `).join("");
+}
+
+/* =========================================================
+   RENDER: SEMESTER CARDS
+========================================================= */
+const semesterLabel = (year, sem) => {
+  // map to "Sem 1..8" naming used in the brief
+  const semNumber = (year - 1) * 2 + sem;
+  return { ordinalAr: sem === 1 ? "الفصل الأول" : "الفصل الثاني", semNumber };
+};
+
+function renderSemesterCards(year) {
+  const meta = yearMeta.find(y => y.year === year);
+  const grid = document.getElementById("semesterGrid");
+  grid.innerHTML = [1, 2].map((sem, i) => {
+    const { ordinalAr, semNumber } = semesterLabel(year, sem);
+    const subjectCount = curriculum.filter(s => s.year === year && s.semester === sem).length;
+    return `
+      <button onclick="openSemester(${year}, ${sem})"
+        class="card-enter group relative overflow-hidden text-right glass border border-violet-200/40 dark:border-white/5 rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-glow"
+        style="animation-delay:${i * 80}ms; --ring-a:${meta.from}; --ring-b:${meta.to};">
+        <span class="ring-sheen"></span>
+        <div class="relative z-10 flex items-center justify-between mb-5">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-md transition-transform duration-300 group-hover:scale-110" style="background:linear-gradient(135deg, ${meta.from}, ${meta.to});">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <span class="font-code text-xs text-slate-400 dark:text-slate-500">Sem ${semNumber}</span>
+        </div>
+        <h3 class="relative z-10 font-display text-xl font-bold text-ink-900 dark:text-white mb-1">${ordinalAr}</h3>
+        <p class="relative z-10 text-sm text-slate-500 dark:text-slate-400">${subjectCount} مواد دراسية</p>
+      </button>
+    `;
+  }).join("");
+}
+
+/* =========================================================
+   RENDER: SUBJECT CARDS
+========================================================= */
+function renderSubjectCards(year, sem) {
+  const meta = yearMeta.find(y => y.year === year);
+  const subjects = curriculum.filter(s => s.year === year && s.semester === sem);
+  const grid = document.getElementById("subjectGrid");
+
+  grid.innerHTML = subjects.map((s, i) => {
+    const actionHtml = s.available
+      ? `
+        <a href="${s.downloadLink}" target="_blank" rel="noopener"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-bold text-sm py-3 transition-colors shadow-[0_8px_20px_-8px_rgba(16,185,129,0.6)]">
+          <i class="fa-solid fa-download"></i>
+          تحميل المحاضرات
+        </a>`
+      : `
+        <button disabled aria-disabled="true"
+          class="not-available w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/30 font-bold text-sm py-3 opacity-60 select-none group/btn relative">
+          <i class="fa-solid fa-ban lock-hint"></i>
+          غير متوفر
+        </button>`;
+
+    return `
+      <div class="card-enter group relative overflow-hidden glass border border-violet-200/40 dark:border-white/5 rounded-2xl p-5 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow"
+        style="animation-delay:${i * 45}ms; --ring-a:${meta.from}; --ring-b:${meta.to};">
+        <span class="ring-sheen"></span>
+        <div class="relative z-10 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="font-code text-xs font-semibold rounded-md px-2 py-1 inline-block mb-2 text-white" style="background:linear-gradient(135deg, ${meta.from}, ${meta.to});">${s.code}</span>
+            <h3 class="font-display font-bold text-ink-900 dark:text-white text-base leading-snug">${s.nameAr}</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">${s.name}</p>
+          </div>
+          <span class="shrink-0 mt-1 w-2.5 h-2.5 rounded-full ${s.available ? 'bg-emerald-500' : 'bg-red-500'} ${s.available ? 'animate-pulse' : ''}" title="${s.available ? 'متوفر' : 'غير متوفر'}"></span>
+        </div>
+        <div class="relative z-10">${actionHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  // availability stat chip
+  const availableCount = subjects.filter(s => s.available).length;
+  document.getElementById("availabilityStat").innerHTML = `
+    <span class="flex items-center gap-1.5 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>${availableCount} متوفر</span>
+    <span class="text-slate-300 dark:text-slate-700">|</span>
+    <span class="flex items-center gap-1.5 text-red-500"><span class="w-2 h-2 rounded-full bg-red-500"></span>${subjects.length - availableCount} غير متوفر</span>
+  `;
+}
+
+/* =========================================================
+   NAVIGATION / VIEW SWITCHING
+========================================================= */
+function showView(name) {
+  ["homeView", "semestersView", "subjectsView"].forEach(id => {
+    const el = document.getElementById(id);
+    if (id === name) {
+      el.classList.remove("hidden");
+      el.classList.remove("view-enter");
+      void el.offsetWidth; // restart animation
+      el.classList.add("view-enter");
+    } else {
+      el.classList.add("hidden");
+    }
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateBreadcrumb() {
+  const bc = document.getElementById("breadcrumb");
+  const yearWrap = document.getElementById("crumbYearWrap");
+  const semWrap = document.getElementById("crumbSemWrap");
+
+  if (state.view === "home") {
+    bc.classList.add("hidden");
+    return;
+  }
+  bc.classList.remove("hidden");
+
+  if (state.year) {
+    yearWrap.classList.remove("hidden");
+    const meta = yearMeta.find(y => y.year === state.year);
+    document.getElementById("crumbYear").textContent = meta.labelAr;
+  } else {
+    yearWrap.classList.add("hidden");
+  }
+
+  if (state.semester) {
+    semWrap.classList.remove("hidden");
+    document.getElementById("crumbSem").textContent = state.semester === 1 ? "الفصل الأول" : "الفصل الثاني";
+  } else {
+    semWrap.classList.add("hidden");
+  }
+}
+
+function goHome() {
+  state = { view: "home", year: null, semester: null };
+  updateBreadcrumb();
+  showView("homeView");
+}
+
+function openYear(year) {
+  state.view = "semesters";
+  state.year = year;
+  state.semester = null;
+  updateBreadcrumb();
+
+  const meta = yearMeta.find(y => y.year === year);
+  document.getElementById("semYearTitle").textContent = meta.labelAr;
+  renderSemesterCards(year);
+  showView("semestersView");
+}
+
+function backToSemesters() {
+  if (state.year) openYear(state.year);
+}
+
+function openSemester(year, sem) {
+  state.view = "subjects";
+  state.year = year;
+  state.semester = sem;
+  updateBreadcrumb();
+
+  const meta = yearMeta.find(y => y.year === year);
+  const ordinalAr = sem === 1 ? "الفصل الأول" : "الفصل الثاني";
+  document.getElementById("subjYearSemTitle").textContent = `${meta.labelAr} — ${ordinalAr}`;
+  renderSubjectCards(year, sem);
+  showView("subjectsView");
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+renderYearCards();
+</script>
+
+</body>
+</html>
